@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channabasava Koudge — Portfolio</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:#00f5a0;--accent2:#00d9f5;--dark:#060610;--dark2:#0d0d20;
+  --text:#e8e8f0;--muted:#6b6b8a;--card:#111128;
+}
+html{cursor:none;scroll-behavior:smooth}
+body{background:var(--dark);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+
+/* CURSOR */
+#cursor{position:fixed;width:12px;height:12px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,background .15s;box-shadow:0 0 10px var(--accent)}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .08s ease,top .08s ease}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--dark);z-index:9000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.2rem;transition:opacity .9s ease,visibility .9s ease}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-name{font-size:2rem;font-weight:900;letter-spacing:.1em;background:linear-gradient(135deg,#fff,var(--accent),var(--accent2));background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 2s linear infinite}
+.loader-sub{font-size:.8rem;letter-spacing:.4em;color:var(--muted);text-transform:uppercase;animation:pulse 1s ease infinite alternate}
+.loader-bar{width:220px;height:2px;background:#1a1a3a;border-radius:2px;overflow:hidden}
+.loader-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;animation:loadbar 2s ease forwards}
+@keyframes loadbar{from{width:0}to{width:100%}}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+
+/* CANVAS */
+#particle-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.1rem 3rem;backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,245,160,.08)}
+.nav-logo{font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;letter-spacing:.06em;transition:color .3s}
+.nav-links a:hover{color:var(--accent)}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;padding:2rem 3rem;position:relative;z-index:1}
+.hero-left{flex:1;max-width:600px}
+.hero-right{position:absolute;right:5%;top:50%;transform:translateY(-50%);display:none}
+@media(min-width:1050px){.hero-right{display:block}}
+.hero-tag{font-size:.8rem;letter-spacing:.35em;color:var(--accent);text-transform:uppercase;margin-bottom:1rem;opacity:0;animation:fadeUp .8s .4s ease forwards}
+.hero-name{font-size:clamp(2.5rem,6vw,5rem);font-weight:900;line-height:1.05;margin-bottom:.5rem;background:linear-gradient(135deg,#fff 0%,var(--accent) 50%,var(--accent2) 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite,fadeUp .8s .6s ease both}
+@keyframes shimmer{to{background-position:200% center}}
+.hero-role{font-size:1.1rem;color:var(--muted);margin-bottom:.8rem;opacity:0;animation:fadeUp .8s .8s ease forwards}
+.hero-contact{font-size:.85rem;color:var(--muted);margin-bottom:2rem;opacity:0;animation:fadeUp .8s .9s ease forwards}
+.hero-contact a{color:var(--accent);text-decoration:none}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;animation:fadeUp .8s 1s ease forwards}
+.btn{padding:.75rem 1.8rem;border-radius:50px;font-size:.88rem;font-weight:600;letter-spacing:.04em;text-decoration:none;cursor:none;transition:transform .2s,box-shadow .2s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,245,160,.35)}
+.btn-outline{border:1px solid rgba(255,255,255,.18);color:var(--text)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+
+/* FLOATING 3D CARD */
+.float-card{width:210px;background:var(--card);border:1px solid rgba(0,245,160,.2);border-radius:18px;padding:1.4rem;animation:float3d 5s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes float3d{
+  0%{transform:translateY(0) rotateX(0) rotateY(0)}
+  25%{transform:translateY(-12px) rotateX(6deg) rotateY(6deg)}
+  50%{transform:translateY(0) rotateX(0) rotateY(12deg)}
+  75%{transform:translateY(12px) rotateX(-6deg) rotateY(6deg)}
+  100%{transform:translateY(0) rotateX(0) rotateY(0)}
+}
+.fc-item{margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.fc-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.fc-label{font-size:.68rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:.3rem}
+.fc-val{font-size:1.4rem;font-weight:800;color:var(--accent)}
+
+/* AVATAR RIPPLE (RIGHT SIDE HERO) */
+.avatar-wrap{position:relative;width:180px;height:180px;margin:0 auto 2rem}
+.avatar-circle{width:180px;height:180px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:3.5rem;font-weight:900;color:#000;position:relative;z-index:2}
+.ripple{position:absolute;top:50%;left:50%;border-radius:50%;border:2px solid var(--accent);transform:translate(-50%,-50%);animation:rippleOut 2.5s ease-out infinite}
+.ripple:nth-child(2){animation-delay:.85s}
+.ripple:nth-child(3){animation-delay:1.7s}
+@keyframes rippleOut{0%{width:180px;height:180px;opacity:.9}100%{width:340px;height:340px;opacity:0}}
+
+/* SCROLL INDICATOR */
+.scroll-ind{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fadeUp .8s 1.6s ease forwards}
+.scroll-ind span{font-size:.7rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase}
+.scroll-line{width:1px;height:46px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollLine 1.6s ease-in-out infinite}
+@keyframes scrollLine{0%,100%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:5.5rem 3rem}
+.section-label{font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:.8rem}
+.section-title{font-size:clamp(1.6rem,3.5vw,2.5rem);font-weight:800;margin-bottom:2.5rem}
+.max-w{max-width:1100px;margin:0 auto}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.about-avatar-wrap{display:flex;justify-content:center}
+.about-avatar-inner{position:relative;width:200px;height:200px}
+.about-avatar-circle{width:200px;height:200px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:4rem;font-weight:900;color:#000;position:relative;z-index:2}
+.about-ripple{position:absolute;top:50%;left:50%;border-radius:50%;border:2px solid var(--accent);transform:translate(-50%,-50%);animation:rippleOut 2.5s ease-out infinite}
+.about-ripple:nth-child(2){animation-delay:.85s}
+.about-ripple:nth-child(3){animation-delay:1.7s}
+.about-text p{color:var(--muted);line-height:1.85;margin-bottom:1rem;font-size:.95rem}
+.stat-row{display:flex;gap:2rem;margin-top:1.5rem}
+.stat-box{text-align:center}
+.stat-num{font-size:1.8rem;font-weight:800;color:var(--accent)}
+.stat-lbl{font-size:.75rem;color:var(--muted);letter-spacing:.1em}
+
+/* MARQUEE */
+.marquee-wrap{overflow:hidden;padding:2rem 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);position:relative;z-index:1}
+.marquee-track{display:flex;gap:3rem;animation:marquee 18s linear infinite;width:max-content}
+.marquee-track span{font-size:1rem;font-weight:600;color:var(--muted);white-space:nowrap;letter-spacing:.12em}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 4rem}
+.skill-item{margin-bottom:.5rem}
+.skill-header{display:flex;justify-content:space-between;margin-bottom:.5rem;font-size:.88rem}
+.skill-pct{color:var(--accent)}
+.skill-bar{height:5px;background:#1a1a3a;border-radius:3px;overflow:hidden}
+.skill-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width 1.3s cubic-bezier(.4,0,.2,1)}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.project-card{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:2rem;position:relative;overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+.project-card::before{content:'';position:absolute;top:0;left:-110%;width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent);transition:left .5s ease}
+.project-card:hover::before{left:110%}
+.project-card:hover{transform:translateY(-7px);border-color:rgba(0,245,160,.3);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.project-icon{width:44px;height:44px;border-radius:12px;background:rgba(0,245,160,.1);border:1px solid rgba(0,245,160,.2);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem}
+.project-card h3{font-size:1.1rem;margin-bottom:.7rem}
+.project-card p{color:var(--muted);font-size:.88rem;line-height:1.7}
+.tech-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.tech-tag{padding:.22rem .7rem;background:rgba(0,245,160,.08);border:1px solid rgba(0,245,160,.2);border-radius:20px;font-size:.72rem;color:var(--accent)}
+
+/* EXPERIENCE */
+.exp-item{display:flex;gap:1.5rem;margin-bottom:2rem;position:relative;padding-left:1.5rem}
+.exp-item::before{content:'';position:absolute;left:0;top:8px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.exp-item::after{content:'';position:absolute;left:4px;top:22px;width:2px;height:calc(100% + 1rem);background:rgba(0,245,160,.15)}
+.exp-item:last-child::after{display:none}
+.exp-year{font-size:.78rem;color:var(--accent);font-weight:600;letter-spacing:.08em;margin-bottom:.3rem}
+.exp-role{font-size:1rem;font-weight:700;margin-bottom:.3rem}
+.exp-org{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
+.exp-desc{font-size:.85rem;color:var(--muted);line-height:1.7}
+
+/* CONTACT */
+#contact-section{max-width:700px;margin:0 auto;text-align:center}
+.contact-ripple-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-bottom:2.5rem}
+.contact-avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:900;color:#000;position:relative;z-index:2}
+.c-ripple{position:absolute;top:50%;left:50%;border-radius:50%;border:2px solid var(--accent);transform:translate(-50%,-50%);animation:rippleOut 2.5s ease-out infinite}
+.c-ripple:nth-child(2){animation-delay:.85s}
+.c-ripple:nth-child(3){animation-delay:1.7s}
+.contact-links{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.contact-link{padding:.65rem 1.5rem;border:1px solid rgba(255,255,255,.13);border-radius:50px;color:var(--text);text-decoration:none;font-size:.85rem;transition:border-color .3s,color .3s,transform .2s;cursor:none}
+.contact-link:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+
+/* FOOTER */
+footer{text-align:center;padding:2rem;color:var(--muted);font-size:.8rem;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.05)}
+
+/* REVEAL */
+.reveal-up{opacity:0;transform:translateY(44px);transition:opacity .75s ease,transform .75s ease}
+.reveal-left{opacity:0;transform:translateX(-50px);transition:opacity .75s ease,transform .75s ease}
+.reveal-right{opacity:0;transform:translateX(50px);transition:opacity .75s ease,transform .75s ease}
+.revealed{opacity:1!important;transform:translate(0,0)!important}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem}
+  .nav-links{gap:1rem}
+  .nav-links a{font-size:.78rem}
+  #hero{padding:6rem 1.5rem 3rem;flex-direction:column}
+  section{padding:4rem 1.5rem}
+  .about-grid{grid-template-columns:1fr}
+  .about-avatar-wrap{order:-1}
+  .skills-grid{grid-template-columns:1fr}
+  .hero-right{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-name">Channabasava Koudge</div>
+  <div class="loader-sub">Full Stack Developer</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<canvas id="particle-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">CK.</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <p class="hero-tag">Electronics &amp; Full Stack Developer</p>
+    <h1 class="hero-name">Channabasava<br>Koudge</h1>
+    <p class="hero-role">Java Full Stack Developer &amp; Embedded Systems Enthusiast</p>
+    <p class="hero-contact">📧 <a href="mailto:deepakchannabasava@gmail.com">deepakchannabasava@gmail.com</a> &nbsp;|&nbsp; 📞 9113540436</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="#contact" class="btn btn-outline">Hire Me</a>
+    </div>
+  </div>
+
+  <!-- 3D FLOATING CARD -->
+  <div class="hero-right">
+    <div class="avatar-wrap">
+      <div class="ripple"></div>
+      <div class="ripple"></div>
+      <div class="ripple"></div>
+      <div class="avatar-circle">CK</div>
+    </div>
+    <div class="float-card">
+      <div class="fc-item">
+        <div class="fc-label">CGPA</div>
+        <div class="fc-val">8.4 / 10</div>
+      </div>
+      <div class="fc-item">
+        <div class="fc-label">Internship</div>
+        <div class="fc-val">90 Days</div>
+      </div>
+      <div class="fc-item">
+        <div class="fc-label">Projects</div>
+        <div class="fc-val">2+</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-ind">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="max-w">
+    <div class="about-grid">
+      <div class="about-avatar-wrap reveal-left">
+        <div class="about-avatar-inner">
+          <div class="about-ripple"></div>
+          <div class="about-ripple"></div>
+          <div class="about-ripple"></div>
+          <div class="about-avatar-circle">CK</div>
+        </div>
+      </div>
+      <div class="about-text reveal-right">
+        <p class="section-label">About Me</p>
+        <h2 class="section-title">Detail-Oriented<br>Developer &amp; Builder</h2>
+        <p>I'm a final-year Electronics and Communication Engineering student at Government Engineering College, Chamarajnagara with a CGPA of 8.4. I'm passionate about building scalable, efficient applications.</p>
+        <p>I specialize in Java Full Stack Development — from crafting responsive frontends with React.js to building RESTful backends with Spring Boot. I also have hands-on experience in embedded systems using Raspberry Pi and OpenCV.</p>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num">8.4</div><div class="stat-lbl">CGPA</div></div>
+          <div class="stat-box"><div class="stat-num">90</div><div class="stat-lbl">Days Internship</div></div>
+          <div class="stat-box"><div class="stat-num">80%+</div><div class="stat-lbl">Model Accuracy</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap reveal-up">
+  <div class="marquee-track">
+    <span>JSpiders</span><span>•</span>
+    <span>Spring Boot</span><span>•</span>
+    <span>React.js</span><span>•</span>
+    <span>Core Java</span><span>•</span>
+    <span>MySQL</span><span>•</span>
+    <span>Raspberry Pi</span><span>•</span>
+    <span>OpenCV</span><span>•</span>
+    <span>GitHub</span><span>•</span>
+    <span>Apache Tomcat</span><span>•</span>
+    <span>Postman</span><span>•</span>
+    <span>JSpiders</span><span>•</span>
+    <span>Spring Boot</span><span>•</span>
+    <span>React.js</span><span>•</span>
+    <span>Core Java</span><span>•</span>
+    <span>MySQL</span><span>•</span>
+    <span>Raspberry Pi</span><span>•</span>
+    <span>OpenCV</span><span>•</span>
+    <span>GitHub</span><span>•</span>
+    <span>Apache Tomcat</span><span>•</span>
+    <span>Postman</span><span>•</span>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="max-w">
+    <p class="section-label reveal-up">Expertise</p>
+    <h2 class="section-title reveal-up">Technical Skills</h2>
+    <div class="skills-grid" id="skills-grid">
+      <div class="skill-item reveal-up">
+        <div class="skill-header"><span>Java / Spring Boot</span><span class="skill-pct">88%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-w="88"></div></div>
+      </div>
+      <div class="skill-item reveal-up">
+        <div class="skill-header"><span>HTML5 / CSS3 / JavaScript</span><span class="skill-pct">85%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-w="85"></div></div>
+      </div>
+      <div class="skill-item reveal-up">
+        <div class="skill-header"><span>React.js / Bootstrap</span><span class="skill-pct">78%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-w="78"></div></div>
+      </div>
+      <div class="skill-item reveal-up">
+        <div class="skill-header"><span>SQL / MySQL</span><span class="skill-pct">82%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-w="82"></div></div>
+      </div>
+      <div class="skill-item reveal-up">
+        <div class="skill-header"><span>Python / OpenCV</span><span class="skill-pct">72%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-w="72"></div></div>
+      </div>
+      <div class="skill-item reveal-up">
+        <div class="skill-header"><span>JDBC / Servlets / JSP</span><span class="skill-pct">80%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-w="80"></div></div>
+      </div>
+      <div class="skill-item reveal-up">
+        <div class="skill-header"><span>Git / GitHub</span><span class="skill-pct">83%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-w="83"></div></div>
+      </div>
+      <div class="skill-item reveal-up">
+        <div class="skill-header"><span>Raspberry Pi / Embedded</span><span class="skill-pct">70%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-w="70"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="max-w">
+    <p class="section-label reveal-up">Work</p>
+    <h2 class="section-title reveal-up">Featured Projects</h2>
+    <div class="projects-grid">
+      <div class="project-card reveal-up">
+        <div class="project-icon">🛒</div>
+        <h3>Full-Stack E-Commerce Platform</h3>
+        <p>Production-grade e-commerce platform with product catalog, shopping cart, checkout flow, and user authentication. Designed relational database schema with MySQL for efficient product, order, and user management.</p>
+        <div class="tech-tags">
+          <span class="tech-tag">Spring Boot</span>
+          <span class="tech-tag">React.js</span>
+          <span class="tech-tag">MySQL</span>
+          <span class="tech-tag">REST API</span>
+          <span class="tech-tag">HTML/CSS/JS</span>
+        </div>
+      </div>
+      <div class="project-card reveal-up">
+        <div class="project-icon">🤖</div>
+        <h3>Component Identification — Raspberry Pi</h3>
+        <p>Automated classification system for active and passive electronic components using Python and OpenCV. Achieved 80%+ classification accuracy on a custom dataset and reduced misclassification rate by 25% through improved feature extraction.</p>
+        <div class="tech-tags">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">OpenCV</span>
+          <span class="tech-tag">Raspberry Pi</span>
+          <span class="tech-tag">Machine Learning</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE & EDUCATION -->
+<section id="experience">
+  <div class="max-w">
+    <p class="section-label reveal-up">Journey</p>
+    <h2 class="section-title reveal-up">Experience &amp; Education</h2>
+    <div class="exp-item reveal-up">
+      <div>
+        <div class="exp-year">2024 — 90 Days</div>
+        <div class="exp-role">Java Full Stack Intern</div>
+        <div class="exp-org">JSpiders, Industry Internship</div>
+        <div class="exp-desc">Completed an intensive 90-day internship gaining industry-level hands-on experience in Java Full Stack Development — covering Spring Boot, JDBC, Servlets, JSP, and building full-stack web applications from scratch.</div>
+      </div>
+    </div>
+    <div class="exp-item reveal-up">
+      <div>
+        <div class="exp-year">2024 — Event</div>
+        <div class="exp-role">Volunteer — E&amp;C Tech Expo</div>
+        <div class="exp-org">Government Engineering College, Chamarajnagara</div>
+        <div class="exp-desc">Supported the organization and management of the Electronics &amp; Communication tech-expo at college, demonstrating leadership and teamwork skills.</div>
+      </div>
+    </div>
+    <div class="exp-item reveal-up">
+      <div>
+        <div class="exp-year">2022 — 2026</div>
+        <div class="exp-role">B.E — Electronics &amp; Communication Engineering</div>
+        <div class="exp-org">Government Engineering College, Chamarajnagara</div>
+        <div class="exp-desc">Maintaining a strong academic CGPA of 8.4/10 while simultaneously undertaking industry-relevant knowledge and hands-on projects in both software and embedded systems.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div id="contact-section">
+    <p class="section-label reveal-up">Let's Connect</p>
+    <h2 class="section-title reveal-up">Open to Opportunities</h2>
+    <div class="contact-ripple-wrap reveal-up">
+      <div class="c-ripple"></div>
+      <div class="c-ripple"></div>
+      <div class="c-ripple"></div>
+      <div class="contact-avatar">CK</div>
+    </div>
+    <p style="color:var(--muted);line-height:1.85;margin-bottom:1.5rem" class="reveal-up">I'm actively seeking Software Engineer roles. Whether you have a project, an internship, or a full-time opportunity — I'd love to hear from you!</p>
+    <a href="mailto:deepakchannabasava@gmail.com" class="btn btn-primary reveal-up" style="display:inline-block">Send Email 📩</a>
+    <div class="contact-links reveal-up">
+      <a href="https://github.com/Chauu-koudge" class="contact-link" target="_blank">GitHub</a>
+      <a href="https://linkedin.com/in/Channabasava-Koudge" class="contact-link" target="_blank">LinkedIn</a>
+      <a href="tel:9113540436" class="contact-link">Call Me</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built with ❤️ by Channabasava Koudge — 2026 &nbsp;|&nbsp; ECE @ GEC Chamarajnagara</p>
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('loader').classList.add('hidden')},2200)})
+
+// CURSOR
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring')
+let mx=0,my=0,rx=0,ry=0
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'})
+;(function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})()
+document.querySelectorAll('a,button,.project-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='22px';cur.style.height='22px';cur.style.background='rgba(0,245,160,.35)'})
+  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';cur.style.background='var(--accent)'})
+})
+
+// PARTICLE NETWORK
+const canvas=document.getElementById('particle-canvas'),ctx=canvas.getContext('2d')
+let W,H,pts=[]
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
+resize();window.addEventListener('resize',resize)
+class P{
+  constructor(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.38;this.vy=(Math.random()-.5)*.38;this.r=Math.random()*1.8+.8}
+  step(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W)this.vx*=-1;if(this.y<0||this.y>H)this.vy*=-1}
+}
+for(let i=0;i<75;i++)pts.push(new P())
+function draw(){
+  ctx.clearRect(0,0,W,H)
+  pts.forEach(p=>{p.step();ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(0,245,160,.45)';ctx.fill()})
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy)
+    if(d<115){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(0,245,160,${(1-d/115)*.13})`;ctx.stroke()}
+  }
+  requestAnimationFrame(draw)
+}
+draw()
+
+// SCROLL REVEAL + SKILL BARS
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('revealed')
+      e.target.querySelectorAll('.skill-fill').forEach(b=>{b.style.width=b.dataset.w+'%'})
+      obs.unobserve(e.target)
+    }
+  })
+},{threshold:.15})
+document.querySelectorAll('.reveal-up,.reveal-left,.reveal-right').forEach(el=>obs.observe(el))
+
+// Skills section trigger
+const skillsObs=new IntersectionObserver(en=>{
+  if(en[0].isIntersecting){document.querySelectorAll('.skill-fill').forEach(b=>{b.style.width=b.dataset.w+'%'});skillsObs.disconnect()}
+},{threshold:.2})
+const sg=document.getElementById('skills-grid')
+if(sg)skillsObs.observe(sg)
+</script>
+</body>
+</html>
